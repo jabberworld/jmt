@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+# Local runtime data and secrets (never commit these)
+.venv-slx110/
+.scratch_dl/
+.opencode/
+jmt.db
+jmt.db.*.bak
+master.key
+jmt.conf

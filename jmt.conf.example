@@ -1,0 +1,51 @@
+[jabber]
+# Service JID / host / port / secret for the external component connection.
+jid: service.example.com
+host: localhost
+port: 5347
+secret: changeme
+# Supported language: en, ru, uk (see lang.py to add more)
+language: en
+
+[component]
+# SQLite database path (relative to the config file directory or absolute)
+db_path: jmt.db
+# Comma-separated list of admin JIDs allowed to run admin commands
+admins:
+welcome_message: Welcome to Jabber Mail Transport
+contact_resource: jmt
+# Chat markers: delivery receipts (XEP-0184) and typing indicators
+# "composing"/"active" during dialog interaction (XEP-0085)
+chat_markers: True
+
+[imap]
+imap_default_host:
+imap_default_port: 993
+imap_default_ssl: True
+imap_default_store_password: True
+imap_default_interval: 1
+imap_default_mailbox: INBOX
+imap_default_mail_processing: per_email
+imap_idle: 1
+
+[pop3]
+pop3_default_host:
+pop3_default_port: 995
+pop3_default_ssl: True
+pop3_default_store_password: True
+pop3_default_interval: 1
+pop3_default_mail_processing: per_email
+
+[smtp]
+smtp_default_host:
+smtp_default_port: 587
+smtp_default_encryption: starttls
+smtp_default_store_password: True
+smtp_default_from:
+
+[security]
+# Encrypt stored account passwords with the master key (Fernet).
+encrypt_passwords: True
+# Master key file; relative paths are resolved against the config file dir.
+# Generate a fresh key with: python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+master_key_file: master.key

@@ -1,0 +1,1 @@
+"""Jabber-side handlers of the transport."""
