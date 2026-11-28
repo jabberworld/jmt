@@ -197,3 +197,19 @@ python3 /tmp/jmt-smoke/smoke.py
 
 Требование при работе: всегда запускать `compileall` и smoke-тест после
 изменений кода и не ломать контракт session-объекта XEP-0050.
+
+## Коммиты
+
+- Автор коммита включает агента и модель, создавшую изменение, в формате
+  `opencode (<модель>)`; для текущей модели — `opencode (deepseek-v4.1-flash)`.
+- Email автора — `opencode@localhost`, если не задан иной.
+- Identity задаётся только для конкретного коммита, без изменения конфигурации
+  Git:
+
+  ```sh
+  git -c user.name="opencode (deepseek-v4.1-flash)" \
+      -c user.email=opencode@localhost commit -m "…"
+  ```
+
+- Опубликованные коммиты не переписываются (`amend`/force-push) без явного
+  запроса.
