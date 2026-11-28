@@ -632,15 +632,18 @@ off/tls/starttls; значение current через `_smtp_encryption`). Вы�
 
 ## 12. Presence (`jabber/presence.py`)
 
-- `online_users` (bare JID set); `is_online(bare)`.
-- `handle_available`: только первое availability на пользователя
-  (повторные игнорируются). Действия: online аккаунтов
+- `online_resources` (dict `bare JID → set(resource)`); `is_online(bare)` —
+  пользователь онлайн, пока в наборе есть хотя бы один ресурс.
+- `handle_available`: добавляет ресурс в набор; если пользователь уже онлайн —
+  выходит без повторных действий. Первое availability: online аккаунтов
   (`_set_accounts_presence(user, "online")`), `notify_missing_passwords`,
   `feeder.refresh_idle_watchers()`, `feeder.check_user_now(bare)`; если
-  presence шёл на сервисный JID — ответный available c
-  `_accounts_status` (список аккаунтов с `*`-маркером для default SMTP).
-- `handle_unavailable`: отключение (тип → сервису) или последний ресурс →
-  offline всех аккаунтов.
+  presence шёл на сервисный JID — ответный available c `_accounts_status`
+  (список аккаунтов с `*`-маркером для default SMTP).
+- `handle_unavailable`: удаляет ресурс; если остались другие ресурсы — выходит
+  (транспорт остаётся online). Offline (статусы аккаунтов, `unavailable`, лог)
+  наступает только при уходе последнего ресурса; для неотслеживаемого
+  пользователя — no-op.
 - `_set_accounts_presence`: при переходе в online у IMAP/POP3 сбрасывается
   `first_check=1`; offline → статусы аккаунтов в `offline`; legacy-контакты
   получают available/unavailable (общий контакт одной адресации — одно

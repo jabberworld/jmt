@@ -20,11 +20,11 @@ class PresenceRouter:
     def __init__(self, component):
         self.component = component
         self.lang = component.lang
-        self.online_users = set()
+        self.online_resources = {}
 
     # ------------------------------------------------------------------
     def is_online(self, bare_jid):
-        return str(bare_jid) in self.online_users
+        return str(bare_jid) in self.online_resources
 
     # ------------------------------------------------------------------
     def handle_available(self, presence):
@@ -32,9 +32,11 @@ class PresenceRouter:
         if not bare_from:
             return
         to_jid = presence["to"]
-        if bare_from in self.online_users:
+        resource = presence["from"].resource or ""
+        was_online = bare_from in self.online_resources
+        self.online_resources.setdefault(bare_from, set()).add(resource)
+        if was_online:
             return
-        self.online_users.add(bare_from)
         self._set_accounts_presence(bare_from, "online")
         # Tell the user once about accounts that still need a password.
         self.component.account_manager.notify_missing_passwords(bare_from)
@@ -57,23 +59,27 @@ class PresenceRouter:
 
     def handle_unavailable(self, presence):
         bare_from = str(presence["from"].bare)
+        if not bare_from:
+            return
+        resource = presence["from"].resource or ""
+        resources = self.online_resources.get(bare_from)
+        if not resources:
+            # Never seen online (or already fully offline): nothing to do.
+            return
+        resources.discard(resource)
+        if resources:
+            # Another resource of the same user is still online.
+            log.debug("%s resource %r went offline; %d resource(s) left",
+                      bare_from, resource, len(resources))
+            return
+        del self.online_resources[bare_from]
+        self._set_accounts_presence(bare_from, "offline")
         to_jid = presence["to"]
         if to_jid is not None and \
                 to_jid.bare == self.component.boundjid.bare:
             self.component.send_presence(
                 self.component.get_service_jid(), bare_from,
                 ptype="unavailable")
-            self.online_users.discard(bare_from)
-            self._set_accounts_presence(bare_from, "offline")
-            log.info("%s disabled the transport", bare_from)
-            return
-
-        has_resource = presence["from"].resource is not None
-        if has_resource:
-            # Still online from other resources.
-            return
-        self.online_users.discard(bare_from)
-        self._set_accounts_presence(bare_from, "offline")
         log.info("%s is offline", bare_from)
 
     # ------------------------------------------------------------------
