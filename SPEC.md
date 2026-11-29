@@ -812,6 +812,8 @@ gateway-адреса — `gateway_address`; нет → `cancel/item-not-found`. 
   (`master.key`) разрешаются от каталога конфига, т.е. тоже в `/service/jmt`.
 - `Restart=on-failure`, `RestartSec=10`, `TimeoutStopSec=30`; `SIGTERM`
   обрабатывается `jmt.py` (offline-presence + disconnect).
+- `MemoryAccounting=true`, `MemoryMax=200M` — жёсткий лимит памяти 200 МиБ
+  (при превышении процесс завершается OOM-killer'ом).
 - `UMask=0077`, `NoNewPrivileges=true`, `PrivateTmp=true`,
   `ProtectSystem=strict`, `ProtectHome=true`, `ReadWritePaths=/service/jmt`.
 - Логи — в journald (`SyslogIdentifier=jmt`).
