@@ -58,6 +58,8 @@ jmt/
 ├── jmt.py                  # Entry point: CLI, logging, сигналы, цикл запуска/рестарта
 ├── config.py               # Чтение/запись INI-конфигурации (Config), секции и дефолты
 ├── jmt.conf                # Пример конфигурации (живой файл)
+├── jmt.conf.example        # Обезличенный образец конфигурации для развёртывания
+├── jmt.service             # systemd unit (User/Group=jmt, WorkingDirectory=/service/jmt)
 ├── crypto.py               # Шифрование паролей (Fernet, префикс "#1:", master key)
 ├── xmlhelpers.py           # Вспомогательные функции для XML деревьев (x:data)
 ├── lang.py                 # Локализация: классы en/ru/uk со всеми строками

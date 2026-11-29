@@ -800,3 +800,18 @@ gateway-адреса — `gateway_address`; нет → `cancel/item-not-found`. 
   проверок: контракт форм, нуждающиеся в пароле аккаунты, числовое меню,
   строки локалей).
 - После правок: `python3 -m compileall -q .` в корне проекта и smoke-тест.
+
+## 20. Развёртывание (systemd)
+
+- Unit-файл `jmt.service` в корне репозитория; устанавливается в
+  `/etc/systemd/system/jmt.service`.
+- `Type=simple`, `User=jmt`, `Group=jmt`, `WorkingDirectory=/service/jmt`,
+  `ExecStart=/usr/bin/python3 -u /service/jmt/jmt.py -c jmt.conf`.
+- Конфиг задаётся относительным путём от рабочего каталога
+  (`/service/jmt/jmt.conf`); `db_path` (`jmt.db`) и `master_key_file`
+  (`master.key`) разрешаются от каталога конфига, т.е. тоже в `/service/jmt`.
+- `Restart=on-failure`, `RestartSec=10`, `TimeoutStopSec=30`; `SIGTERM`
+  обрабатывается `jmt.py` (offline-presence + disconnect).
+- `UMask=0077`, `NoNewPrivileges=true`, `PrivateTmp=true`,
+  `ProtectSystem=strict`, `ProtectHome=true`, `ReadWritePaths=/service/jmt`.
+- Логи — в journald (`SyslogIdentifier=jmt`).

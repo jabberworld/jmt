@@ -1,0 +1,30 @@
+[Unit]
+Description=Jabber Mail Transport (JMT) XMPP email gateway
+Documentation=file:/service/jmt/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=jmt
+Group=jmt
+WorkingDirectory=/service/jmt
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -u /service/jmt/jmt.py -c jmt.conf
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/service/jmt
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jmt
+
+[Install]
+WantedBy=multi-user.target

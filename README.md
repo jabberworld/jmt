@@ -113,6 +113,40 @@ python3 jmt.py -c jmt.conf
 После запуска зарегистрируйте транспорт на Jabber-сервере как внешний
 компонент (имя и секрет должны совпадать с `jid`/`secret` из конфигурации).
 
+### 4. Запуск через systemd
+
+В репозитории есть готовый unit-файл `jmt.service` (рабочий каталог
+`/service/jmt`, пользователь и группа `jmt`).
+
+Подготовка системы и каталога:
+
+```sh
+sudo useradd --system --home /service/jmt --shell /usr/sbin/nologin jmt
+sudo mkdir -p /service/jmt
+sudo chown -R jmt:jmt /service/jmt
+```
+
+Разместите код в `/service/jmt`, создайте конфигурацию и ограничьте права:
+
+```sh
+sudo cp jmt.conf.example /service/jmt/jmt.conf
+sudo chown jmt:jmt /service/jmt/jmt.conf
+sudo chmod 600 /service/jmt/jmt.conf
+```
+
+Установите и запустите сервис:
+
+```sh
+sudo install -m 644 jmt.service /etc/systemd/system/jmt.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now jmt.service
+sudo systemctl status jmt.service
+journalctl -u jmt.service -f
+```
+
+Unit использует `/usr/bin/python3` и конфиг `jmt.conf` относительно
+`/service/jmt`; база данных и мастер-ключ создаются в том же каталоге.
+
 ## Краткое руководство по использованию
 
 Все команды отправляются как обычное сообщение в чат с транспортом. Вместо
